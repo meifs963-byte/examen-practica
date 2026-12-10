@@ -4,267 +4,452 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MED450 - Simulacro semestral</title>
+<title>MED 450 - Simulacro académico</title>
 <style>
 *{box-sizing:border-box}
 body{
+background:#1b1012;
+color:#f4eae5;
 font-family:Arial,sans-serif;
-background:#f4f0f1;
-color:#303030;
 margin:0;
-}
-header{
-background:#722F37;
-color:white;
-text-align:center;
-padding:24px 12px;
-}
-main{
-max-width:850px;
-margin:20px auto;
-padding:22px;
-background:white;
-border-radius:8px;
-}
-h1{font-size:24px}
-h2{color:#722F37;font-size:20px}
-.caso{
-background:#f5edef;
-border-left:5px solid #722F37;
-padding:16px;
+font-size:17px;
 line-height:1.6;
 }
-label{
-display:block;
-padding:15px;
-border:1px solid #d0c6c7;
-border-radius:6px;
+main{
+max-width:800px;
+margin:auto;
+padding:22px 16px;
+}
+h1,h2,h3{
+font-family:"Times New Roman",Georgia,serif;
+line-height:1.2;
+}
+h1{font-size:36px;margin:12px 0}
+h2{font-size:26px}
+.curso{
+font-size:13px;
+letter-spacing:2px;
+}
+.linea{
+width:70px;
+height:2px;
+background:#e9ddd3;
+margin:18px 0;
+}
+.panel{
+background:#2b171b;
+border:1px solid #554044;
+border-radius:12px;
+padding:20px 16px;
+margin:18px 0;
+}
+input[type=text]{
+width:100%;
+background:#1b1012;
+color:white;
+border:1px solid #554044;
+border-radius:8px;
+padding:15px 12px;
+font-size:17px;
+margin:7px 0;
+}
+button{
+background:#e9ddd3;
+color:#1b1012;
+border:none;
+border-radius:8px;
+padding:14px 20px;
+font-weight:bold;
+font-size:17px;
+cursor:pointer;
 margin:10px 0;
+}
+label.opcion{
+display:block;
+background:#211316;
+border:1px solid #554044;
+padding:13px;
+margin:10px 0;
+border-radius:8px;
 cursor:pointer;
 }
 label:has(input:checked){
-background:#f5edef;
-border-color:#722F37;
+background:#59313b;
+border-color:#e9ddd3;
 }
-input[type=radio]{accent-color:#722F37}
-input[type=text]{
-width:100%;
-padding:13px;
-margin:10px 0;
-border:1px solid #aaa;
-border-radius:5px;
-}
-button{
-background:#722F37;
-color:white;
-border:0;
-padding:15px;
-border-radius:5px;
-width:100%;
-font-size:16px;
-margin-top:12px;
-cursor:pointer;
-}
-#tiempo{
+input[type=radio]{accent-color:#dbc4bb}
+.muted{color:#c3adad}
+#reloj{
+font-size:23px;
 font-weight:bold;
-color:#722F37;
-text-align:right;
 }
-footer{
-text-align:center;
-padding:20px;
-color:#666;
-font-size:12px;
+.barra{
+height:5px;
+background:#554044;
+border-radius:5px;
+overflow:hidden;
 }
+#avance{
+height:100%;
+background:#e9ddd3;
+}
+.correcta{color:#a8d5ba}
+.incorrecta{color:#ffb6b6}
 </style>
 </head>
 <body>
-
-<header>
-UNIVERSIDAD AUTÓNOMA DE CHIRIQUÍ
-<p>FACULTAD DE MEDICINA</p>
-<h1>MED 450 — EPIDEMIOLOGÍA II</h1>
-<p>Simulacro semestral II — 2026</p>
-<small>Evaluación de práctica no oficial</small>
-</header>
-
 <main>
+<div class="curso">MED 450 · EPIDEMIOLOGÍA II</div>
+<h1>Examen de práctica</h1>
+<div class="linea"></div>
+<p class="muted">Simulador académico no oficial</p>
+
 <section id="inicio">
-<h2>Identificación del estudiante</h2>
-<input id="nombre" type="text" placeholder="Nombre completo">
-<p><b>Indicaciones generales</b></p>
-<p>Duración: 15 minutos.</p>
-<p>Dos escenarios epidemiológicos.</p>
-<p>Seis preguntas de selección múltiple.</p>
-<p>Seleccione la respuesta mejor fundamentada.</p>
-<button onclick="iniciar()">Iniciar examen</button>
+<div class="panel">
+<b>Identificación de práctica</b>
+<input id="identidad" type="text"
+placeholder="Identificador ficticio">
+<p class="muted">
+Utilice un nombre o identificador de prueba.
+</p>
+<b>Clave del simulacro</b>
+<input id="clave" type="text"
+placeholder="Clave de práctica">
+<button onclick="iniciar()">Abrir el examen</button>
+<p id="mensaje"></p>
+</div>
+<div class="panel">
+<b>Indicaciones generales</b>
+<p>60 preguntas de selección múltiple.</p>
+<p>Dos minutos por pregunta.</p>
+<p>Una vez agotado el tiempo, se avanzará a la siguiente pregunta.</p>
+<p>La calificación y retroalimentación aparecerán al finalizar.</p>
+</div>
 </section>
 
 <section id="examen" hidden>
-<p id="tiempo"></p>
-<p id="progreso"></p>
-<div id="contenido"></div>
+<div class="panel">
+<div id="numero"></div>
+<div id="reloj">02:00</div>
+<div class="barra"><div id="avance"></div></div>
+</div>
+<div class="panel" id="contenido"></div>
 <button onclick="siguiente()">Continuar</button>
 </section>
 
 <section id="resultado" hidden></section>
 </main>
 
-<footer>
-MED450 | Epidemiología II | Simulador académico
-</footer>
-
 <script>
-const caso1 = `ESCENARIO 1: El brote después de la fiesta.
+const banco=[
+["En una fiesta comunitaria enfermaron 36 de 60 personas expuestas a un alimento y 4 de 40 no expuestas. ¿Cuál es el RR?",
+["0.6","1.5","3.6","6","9"],3,
+"RR = (36/60)/(4/40) = 6."],
 
-En una comunidad del distrito de Barú, 100 personas
-asistieron a una actividad comunitaria. Posteriormente,
-40 presentaron vómitos, diarrea y dolor abdominal.
+["En el brote anterior se dispone del listado completo de asistentes y sus exposiciones. ¿Qué diseño analítico resulta más apropiado?",
+["Cohorte retrospectiva","Estudio ecológico","Ensayo clínico","Serie de casos","Estudio transversal descriptivo"],0,
+"Puede reconstruirse la exposición y el desenlace en una población definida."],
 
-De las 60 personas que consumieron ensalada,
-36 enfermaron. Entre las 40 que no consumieron
-ensalada, 4 desarrollaron síntomas.
+["En el mismo brote, ¿cuál fue la diferencia absoluta de riesgo entre expuestos y no expuestos?",
+["10%","40%","50%","60%","90%"],2,
+"0.60 - 0.10 = 0.50."],
 
-El equipo investigador dispone del listado completo
-de asistentes y de los alimentos consumidos.`;
+["En 100 asistentes a una actividad, 40 desarrollan gastroenteritis. ¿Cuál es la tasa de ataque?",
+["4%","10%","25%","40%","60%"],3,
+"40/100 = 40%."],
 
-const caso2 = `ESCENARIO 2: El calor y la lesión renal.
+["Una curva epidémica presenta un único pico de casos concentrado dentro de un período de incubación. ¿Qué patrón sugiere?",
+["Fuente común continua","Fuente común puntual","Transmisión propagada","Endemia estable","Patrón estacional"],1,
+"Una exposición común breve puede producir un pico concentrado."],
 
-En Chiriquí se realiza una investigación sobre
-exposición ocupacional al calor y lesión renal.
+["Una curva epidémica presenta picos sucesivos separados aproximadamente por períodos de incubación. ¿Qué sugiere?",
+["Fuente puntual","Error aleatorio","Exposición única","Transmisión propagada","Ausencia de transmisión"],3,
+"Los picos sucesivos sugieren generaciones de transmisión."],
 
-Se seleccionan 100 trabajadores con lesión renal
-y 200 sin lesión renal. Entre los casos, 70
-estuvieron expuestos a calor intenso, mientras
-que entre los controles, 80 estuvieron expuestos.
+["Se seleccionan 100 trabajadores con lesión renal y 200 sin ella. ¿Cuál es el diseño?",
+["Cohorte prospectiva","Ecológico","Casos y controles","Ensayo clínico","Transversal descriptivo"],2,
+"La selección se realiza según el desenlace."],
 
-El OR ajustado fue 2.10, con IC95% de 0.95 a 4.65.
-La exposición se determinó mediante entrevistas
-retrospectivas.`;
+["De 100 casos, 70 estuvieron expuestos al calor. De 200 controles, 80 estuvieron expuestos. ¿Cuál es el OR crudo?",
+["1.75","2.10","3.50","4.20","0.29"],2,
+"OR = (70×120)/(30×80) = 3.5."],
 
-const preguntas = [
-{
-caso:caso1,
-texto:"¿Cuál es el diseño más apropiado para investigar este brote?",
-opciones:[
-"Estudio transversal analítico",
-"Cohorte retrospectiva",
-"Casos y controles",
-"Cohorte prospectiva",
-"Ensayo comunitario"
-],
-correcta:1,
-explicacion:"La población está definida y pueden reconstruirse las exposiciones y los desenlaces."
-},
-{
-caso:caso1,
-texto:"¿Cuál es el riesgo relativo asociado al consumo de ensalada?",
-opciones:["0.60","3.60","4.50","6.00","9.00"],
-correcta:3,
-explicacion:"RR = (36/60)/(4/40) = 6."
-},
-{
-caso:caso1,
-texto:"¿Cuál es la interpretación epidemiológica más apropiada?",
-opciones:[
-"La ensalada es la causa definitivamente demostrada",
-"El 60% de todos los asistentes enfermó",
-"Los expuestos tuvieron seis veces el riesgo de enfermar",
-"El riesgo atribuible fue de seis puntos porcentuales",
-"La exposición demuestra el agente etiológico"
-],
-correcta:2,
-explicacion:"El riesgo relativo expresa asociación, pero no demuestra causalidad por sí solo."
-},
-{
-caso:caso2,
-texto:"¿Qué diseño epidemiológico utilizaron los investigadores?",
-opciones:[
-"Cohorte retrospectiva",
-"Estudio ecológico",
-"Estudio transversal",
-"Casos y controles",
-"Cohorte prospectiva"
-],
-correcta:3,
-explicacion:"Los participantes fueron seleccionados según la presencia o ausencia del desenlace."
-},
-{
-caso:caso2,
-texto:"¿Cuál es el OR crudo obtenido mediante la tabla 2 × 2?",
-opciones:["3.50","2.10","1.75","0.28","2.80"],
-correcta:0,
-explicacion:"OR = (70 × 120)/(30 × 80) = 3.50."
-},
-{
-caso:caso2,
-texto:"Desde la perspectiva de la lectura crítica CASPe, ¿cómo interpreta el OR ajustado?",
-opciones:[
-"Demuestra causalidad",
-"Demuestra ausencia de asociación",
-"Es significativo porque supera 1",
-"El ajuste elimina todos los sesgos",
-"Sugiere una asociación positiva, pero el intervalo incluye el valor nulo"
-],
-correcta:4,
-explicacion:"El IC95% incluye 1, por lo que no existe significación estadística convencional."
-}
+["El OR ajustado es 2.10 con IC95% de 0.95 a 4.65. ¿Cuál es la interpretación?",
+["Demuestra causalidad","Es significativo al 5%","Demuestra ausencia de efecto","Sugiere asociación positiva no significativa al 5%","Elimina toda confusión"],3,
+"El intervalo incluye el valor nulo de 1."],
+
+["En un estudio de casos y controles, los enfermos recuerdan exposiciones previas con mayor detalle. ¿Qué sesgo puede producirse?",
+["Selección aleatoria","Memoria","Confusión","Publicación","Supervivencia"],1,
+"El recuerdo diferencial puede distorsionar la medición de exposición."],
+
+["Un estudio compara la exposición y la presencia de enfermedad en un único momento. ¿Qué diseño utiliza?",
+["Cohorte","Ensayo clínico","Casos y controles","Transversal","Serie temporal"],3,
+"El diseño transversal mide exposición y desenlace en un momento determinado."],
+
+["Se comparan las tasas de enfermedad y consumo promedio de azúcar entre provincias. ¿Cuál es el diseño?",
+["Ecológico","Cohorte individual","Casos y controles","Ensayo clínico","Serie de casos"],0,
+"La unidad de análisis es poblacional."],
+
+["Se utiliza una asociación provincial para afirmar que todos los individuos expuestos enferman. ¿Qué error se comete?",
+["Sesgo de memoria","Falacia ecológica","Error de digitación","Sesgo de publicación","Regresión a la media"],1,
+"No es válido trasladar directamente asociaciones agregadas al individuo."],
+
+["Se sigue durante cinco años a trabajadores inicialmente libres de enfermedad renal. ¿Qué diseño corresponde?",
+["Transversal","Casos y controles","Cohorte prospectiva","Ecológico","Serie de casos"],2,
+"La cohorte permite observar la aparición de desenlaces durante el seguimiento."],
+
+["Se asigna aleatoriamente una intervención preventiva a los participantes. ¿Cuál es el diseño?",
+["Cohorte","Casos y controles","Transversal","Ensayo controlado aleatorizado","Estudio ecológico"],3,
+"La asignación aleatoria caracteriza este diseño experimental."],
+
+["Una población tiene 1000 personas inicialmente sanas. Durante un año aparecen 50 casos nuevos. ¿Cuál es la incidencia acumulada?",
+["0.5%","5%","10%","20%","50%"],1,
+"50/1000 = 5%."],
+
+["En una comunidad de 2000 habitantes existen 160 personas con hipertensión en el momento del tamizaje. ¿Cuál es la prevalencia?",
+["4%","6%","8%","12%","16%"],2,
+"160/2000 = 8%."],
+
+["¿Qué medida incorpora directamente el tiempo individual de observación?",
+["Prevalencia puntual","Riesgo acumulado","Odds","Densidad de incidencia","Proporción de mortalidad"],3,
+"La densidad de incidencia utiliza personas-tiempo."],
+
+["Se registran 20 casos nuevos durante 400 personas-año. ¿Cuál es la densidad de incidencia?",
+["5 por 100 personas-año","20 por 100 personas-año","0.5 por 100 personas-año","50 por 100 personas-año","4 por 100 personas-año"],0,
+"20/400 = 0.05 por persona-año."],
+
+["Entre 200 casos confirmados de una enfermedad fallecen 10. ¿Cuál es la letalidad?",
+["0.5%","2%","5%","10%","20%"],2,
+"La letalidad es 10/200 = 5%."],
+
+["Un municipio registra 30 muertes en una población de 10000 habitantes durante un año. ¿Cuál es la mortalidad anual por mil habitantes?",
+["0.3","3","10","30","300"],1,
+"30/10000 × 1000 = 3."],
+
+["Una prueba detecta 90 de 100 personas verdaderamente enfermas. ¿Cuál es su sensibilidad?",
+["10%","50%","80%","90%","100%"],3,
+"Sensibilidad = VP/(VP+FN)."],
+
+["Una prueba identifica correctamente como sanas a 180 de 200 personas sin enfermedad. ¿Cuál es su especificidad?",
+["10%","20%","80%","90%","95%"],3,
+"Especificidad = VN/(VN+FP)."],
+
+["Una prueba produce 80 verdaderos positivos y 20 falsos positivos. ¿Cuál es su valor predictivo positivo?",
+["20%","50%","60%","80%","100%"],3,
+"VPP = 80/(80+20) = 80%."],
+
+["Una prueba produce 180 verdaderos negativos y 20 falsos negativos. ¿Cuál es su valor predictivo negativo?",
+["10%","20%","80%","90%","95%"],3,
+"VPN = 180/(180+20) = 90%."],
+
+["Si aumenta la prevalencia de una enfermedad y se mantienen la sensibilidad y especificidad, ¿qué ocurre habitualmente?",
+["Disminuye el VPP","Aumenta el VPP","Desaparecen los falsos positivos","La sensibilidad llega a 100%","La especificidad llega a cero"],1,
+"Una mayor probabilidad previa aumenta el valor predictivo positivo."],
+
+["¿Qué propiedad es particularmente importante en una prueba inicial de tamizaje cuando se desea reducir los casos omitidos?",
+["Alta sensibilidad","Baja sensibilidad","Bajo VPN","Alta tasa de falsos negativos","Baja reproducibilidad"],0,
+"La sensibilidad elevada reduce los falsos negativos."],
+
+["Una mujer presenta presión arterial elevada durante una jornada comunitaria. ¿Cuál es la conducta epidemiológica más apropiada?",
+["Confirmar hipertensión inmediatamente","Ignorar la medición","Realizar evaluación y mediciones confirmatorias","Diagnosticar por edad","Iniciar tratamiento universal"],2,
+"El tamizaje identifica riesgo y requiere evaluación confirmatoria."],
+
+["Una glicemia capilar aislada obtenida tres horas después de una comida está elevada. ¿Cuál es la interpretación apropiada?",
+["Confirma diabetes","Confirma prediabetes","Descarta diabetes","Requiere valoración con pruebas diagnósticas estandarizadas","Equivale a glicemia en ayunas"],3,
+"Una medición posprandial no estandarizada no establece por sí sola el diagnóstico."],
+
+["La vacunación antes de adquirir una enfermedad corresponde a:",
+["Prevención primaria","Prevención secundaria","Prevención terciaria","Rehabilitación","Cuidados paliativos"],0,
+"Busca evitar la aparición de enfermedad."],
+
+["El tamizaje de una enfermedad en personas asintomáticas corresponde principalmente a:",
+["Prevención primordial","Prevención primaria","Prevención secundaria","Prevención terciaria","Prevención cuaternaria"],2,
+"Busca detección precoz."],
+
+["La rehabilitación de un paciente después de un accidente cerebrovascular corresponde a:",
+["Prevención primaria","Prevención secundaria","Prevención primordial","Prevención terciaria","Vigilancia activa"],3,
+"Busca reducir discapacidad y secuelas."],
+
+["Evitar pruebas o tratamientos innecesarios para reducir la iatrogenia corresponde a:",
+["Prevención primaria","Prevención secundaria","Prevención terciaria","Vigilancia pasiva","Prevención cuaternaria"],4,
+"La prevención cuaternaria busca evitar intervenciones médicas innecesarias."],
+
+["Un equipo de salud busca deliberadamente casos de una enfermedad visitando comunidades. ¿Qué vigilancia realiza?",
+["Pasiva","Activa","Centinela exclusivamente","Sindrómica exclusivamente","Experimental"],1,
+"La vigilancia activa implica búsqueda directa de casos."],
+
+["Los centros de salud notifican rutinariamente los casos detectados a la autoridad sanitaria. ¿Qué vigilancia predomina?",
+["Activa","Experimental","Pasiva","Ecológica","Analítica"],2,
+"Depende de la notificación habitual de los servicios."],
+
+["Se seleccionan establecimientos específicos para monitorear sistemáticamente una enfermedad. ¿Qué vigilancia corresponde?",
+["Centinela","Universal activa","Experimental","Cohorte","Casos y controles"],0,
+"La vigilancia centinela utiliza sitios seleccionados."],
+
+["Se registra un número de casos superior al esperado en una comunidad y período determinados. ¿Qué fenómeno describe?",
+["Endemia","Brote epidémico","Caso índice necesariamente","Eliminación","Erradicación"],1,
+"Un brote supone casos por encima de lo esperado en un contexto definido."],
+
+["La presencia habitual de una enfermedad en una región corresponde a:",
+["Pandemia","Brote puntual","Endemia","Erradicación","Eliminación mundial"],2,
+"La endemia implica presencia habitual o esperada."],
+
+["En una investigación de brote se establece una definición de caso. ¿Cuál es su propósito principal?",
+["Demostrar causalidad","Asignar tratamiento individual","Clasificar casos de manera uniforme","Eliminar todos los sesgos","Determinar automáticamente el agente"],2,
+"La definición permite identificar y clasificar casos con criterios reproducibles."],
+
+["Un factor se relaciona tanto con la exposición como con el desenlace y no forma parte de la vía causal. ¿Qué fenómeno puede generar?",
+["Confusión","Modificación obligatoria del efecto","Error de digitación","Sesgo de memoria necesariamente","Azar exclusivamente"],0,
+"Es la estructura característica de un posible factor de confusión."],
+
+["La asociación entre exposición y enfermedad es distinta en hombres y mujeres. ¿Qué fenómeno debe considerarse?",
+["Falacia ecológica","Sesgo de publicación","Modificación del efecto","Error de transcripción","Pérdida aleatoria"],2,
+"El efecto puede variar entre estratos."],
+
+["Las pérdidas de seguimiento son diferentes según exposición y riesgo de enfermedad. ¿Qué amenaza existe?",
+["Sesgo de selección","Mayor validez automática","Ausencia de confusión","Mayor sensibilidad diagnóstica","Eliminación del azar"],0,
+"Las pérdidas diferenciales pueden distorsionar las estimaciones."],
+
+["Un instrumento mide sistemáticamente cinco unidades por encima del valor real. ¿Qué tipo de error predomina?",
+["Aleatorio","Sistemático","Muestreo exclusivamente","Confusión","Modificación de efecto"],1,
+"Existe desviación sistemática de las mediciones."],
+
+["Una muestra mayor suele producir, manteniendo las demás condiciones:",
+["Intervalos más amplios","Mayor confusión obligatoria","Menor precisión","Intervalos más estrechos","Ausencia completa de sesgos"],3,
+"El aumento del tamaño muestral suele mejorar la precisión."],
+
+["Un RR de 1.0 representa:",
+["Protección completa","Duplicación del riesgo","Ausencia de diferencia relativa observada","Causalidad demostrada","Riesgo absoluto nulo"],2,
+"El riesgo es igual en ambos grupos."],
+
+["Un RR de 0.60 indica que el riesgo en los expuestos es:",
+["60% mayor","40% menor","40% mayor","60 puntos menor","Igual al de no expuestos"],1,
+"La reducción relativa es 1-0.60 = 40%."],
+
+["El riesgo de enfermedad disminuye de 20% a 10% con una intervención. ¿Cuál es la reducción absoluta del riesgo?",
+["5%","10 puntos porcentuales","20 puntos porcentuales","50 puntos porcentuales","100%"],1,
+"0.20-0.10 = 0.10."],
+
+["Con una reducción absoluta del riesgo de 0.10, ¿cuál es el número necesario a tratar?",
+["2","5","10","20","100"],2,
+"NNT = 1/0.10 = 10."],
+
+["En un ensayo, un evento adverso aumenta del 2% al 4%. ¿Cuál es el número necesario para dañar?",
+["2","10","25","50","100"],3,
+"NNH = 1/(0.04-0.02) = 50."],
+
+["Según lectura crítica CASPe, comprobar que un estudio responde a una pregunta claramente definida permite valorar principalmente:",
+["Pertinencia metodológica inicial","Precio de publicación","Número de autores","Prestigio institucional","Longitud del artículo"],0,
+"La pregunta enfocada orienta la evaluación crítica."],
+
+["¿Qué expresa fundamentalmente la validez interna?",
+["Aplicación universal","Ausencia de error sistemático importante dentro del estudio","Número de pacientes","Popularidad del artículo","Impacto económico"],1,
+"Se refiere a la credibilidad de las conclusiones en la población estudiada."],
+
+["¿Qué expresa la validez externa?",
+["Precisión matemática","Ausencia de azar","Aplicabilidad a otras poblaciones o contextos","Eliminación de sesgos","Significación estadística"],2,
+"Se refiere a la generalización o transportabilidad."],
+
+["Un estudio estadísticamente significativo presenta una magnitud de efecto clínicamente mínima. ¿Qué debe concluirse?",
+["Es necesariamente clínicamente importante","Carece de toda validez","Significación estadística y relevancia clínica son diferentes","Siempre debe aplicarse","La muestra debe eliminarse"],2,
+"El valor p no determina por sí solo la importancia clínica."],
+
+["En la evaluación causal, ¿qué criterio requiere que la exposición ocurra antes del desenlace?",
+["Consistencia","Coherencia","Especificidad","Temporalidad","Analogía"],3,
+"La exposición debe preceder al efecto para ser su causa."],
+
+["En un estudio se observa mayor riesgo a medida que aumenta la exposición. ¿Qué criterio causal apoya?",
+["Temporalidad exclusivamente","Gradiente biológico","Especificidad absoluta","Analogía","Reversibilidad obligatoria"],1,
+"La relación dosis-respuesta corresponde al gradiente biológico."],
+
+["En la cadena epidemiológica del dengue, Aedes aegypti cumple la función de:",
+["Huésped definitivo exclusivo","Vector biológico","Reservorio ambiental inerte","Puerta de salida","Fómite"],1,
+"El mosquito participa en la transmisión biológica del virus."],
+
+["La eliminación de recipientes con agua acumulada para prevenir dengue actúa principalmente sobre:",
+["La susceptibilidad genética","Los criaderos del vector","La virulencia bacteriana","El período de incubación humano","La respuesta serológica"],1,
+"Reduce lugares de reproducción del mosquito."],
+
+["En dengue, la aparición de signos de alarma alrededor de la defervescencia obliga a considerar:",
+["Recuperación garantizada","Posible inicio de fase crítica","Ausencia de riesgo","Diagnóstico obligatorio de malaria","Curación virológica completa"],1,
+"La fase crítica puede comenzar alrededor de la caída de la fiebre."],
+
+["Una intervención comunitaria reduce casos de enfermedad, pero no se dispone de grupo comparador. ¿Qué limitación existe?",
+["Imposibilidad de describir cambios","Dificultad para atribuir causalmente el cambio a la intervención","Demostración definitiva de eficacia","Ausencia de temporalidad","Confusión eliminada"],1,
+"Otros factores y tendencias temporales podrían explicar el cambio."],
+
+["Un estudio realizado en trabajadores agrícolas de una región se pretende aplicar a toda la población panameña. ¿Qué aspecto debe evaluarse especialmente?",
+["Valor predictivo negativo","Validez externa y diferencias poblacionales","Tasa de ataque","Período de incubación","Letalidad"],1,
+"Las diferencias entre poblaciones pueden limitar la generalización."]
 ];
 
 let actual=0;
 let respuestas=[];
-let limite;
-let reloj;
+let limite=0;
+let reloj=null;
 let terminado=false;
 
+function normalizar(t){
+return t.normalize("NFD")
+.replace(/[\u0300-\u036f]/g,"")
+.toLowerCase().trim().replace(/\s+/g," ");
+}
+
 function iniciar(){
-if(!document.getElementById("nombre").value.trim()){
-alert("Ingrese su nombre.");
+if(!document.getElementById("identidad").value.trim()){
+document.getElementById("mensaje").textContent=
+"Introduzca un identificador de práctica.";
+return;
+}
+if(normalizar(document.getElementById("clave").value)
+!=="epidemiologia 2026"){
+document.getElementById("mensaje").textContent=
+"Clave de práctica incorrecta.";
 return;
 }
 document.getElementById("inicio").hidden=true;
 document.getElementById("examen").hidden=false;
-limite=Date.now()+900000;
 mostrar();
-actualizar();
-reloj=setInterval(actualizar,1000);
-}
-
-function actualizar(){
-let segundos=Math.max(0,Math.ceil((limite-Date.now())/1000));
-let m=Math.floor(segundos/60);
-let s=segundos%60;
-document.getElementById("tiempo").textContent=
-"Tiempo restante: "+m+":"+String(s).padStart(2,"0");
-if(segundos===0)finalizar();
+reloj=setInterval(actualizar,250);
 }
 
 function mostrar(){
-const p=preguntas[actual];
-document.getElementById("progreso").textContent=
-"Pregunta "+(actual+1)+" de "+preguntas.length;
+const p=banco[actual];
+limite=Date.now()+120000;
+document.getElementById("numero").textContent=
+"Pregunta "+(actual+1)+" de "+banco.length;
+document.getElementById("avance").style.width=
+((actual+1)/banco.length*100)+"%";
 
 document.getElementById("contenido").innerHTML=
-`<div class="caso">${p.caso.replace(/\n/g,"<br>")}</div>
-<h2>${p.texto}</h2>`+
-p.opciones.map((o,i)=>
-`<label><input type="radio" name="respuesta"
-value="${i}"> ${"ABCDE"[i]}. ${o}</label>`
+`<h2>${p[0]}</h2>`+
+p[1].map((o,i)=>
+`<label class="opcion">
+<input type="radio" name="respuesta" value="${i}">
+${"ABCDE"[i]}. ${o}</label>`
 ).join("");
+
+document.getElementById("reloj").textContent="02:00";
+window.scrollTo(0,0);
+}
+
+function actualizar(){
+if(terminado)return;
+const segundos=Math.max(0,
+Math.ceil((limite-Date.now())/1000));
+document.getElementById("reloj").textContent=
+String(Math.floor(segundos/60)).padStart(2,"0")
++":"+String(segundos%60).padStart(2,"0");
+if(segundos===0)siguiente();
 }
 
 function siguiente(){
-const seleccion=document.querySelector(
+if(terminado)return;
+const r=document.querySelector(
 'input[name="respuesta"]:checked');
-
-if(!seleccion){
-alert("Seleccione una respuesta.");
-return;
-}
-
-respuestas[actual]=Number(seleccion.value);
+respuestas[actual]=r?Number(r.value):-1;
 actual++;
-if(actual>=preguntas.length)finalizar();
+if(actual>=banco.length)finalizar();
 else mostrar();
 }
 
@@ -272,35 +457,34 @@ function finalizar(){
 if(terminado)return;
 terminado=true;
 clearInterval(reloj);
-
-const seleccion=document.querySelector(
-'input[name="respuesta"]:checked');
-
-if(actual<preguntas.length && seleccion){
-respuestas[actual]=Number(seleccion.value);
-}
-
 document.getElementById("examen").hidden=true;
 
-const puntos=preguntas.filter(
-(p,i)=>respuestas[i]===p.correcta
-).length;
+const aciertos=banco.filter(
+(p,i)=>respuestas[i]===p[2]).length;
 
 const resultado=document.getElementById("resultado");
 resultado.hidden=false;
 resultado.innerHTML=
-`<h2>Examen finalizado</h2>
-<p>Aciertos: ${puntos}/6</p>
-<h2>Calificación: ${(puntos/6*100).toFixed(2)}%</h2>
-<h3>Retroalimentación</h3>`+
-preguntas.map((p,i)=>
-`<p><b>${i+1}. ${respuestas[i]===p.correcta?
-"Correcta":"Incorrecta o sin responder"}</b><br>
-Respuesta: ${"ABCDE"[p.correcta]}.
-${p.opciones[p.correcta]}<br>
-${p.explicacion}</p>`
-).join("")+
-`<button onclick="location.reload()">Repetir examen</button>`;
+`<div class="panel">
+<h1>Examen finalizado</h1>
+<h2>${aciertos} / ${banco.length}</h2>
+<h2>Calificación: ${(aciertos/banco.length*100).toFixed(2)}%</h2>
+</div>
+<h2>Retroalimentación</h2>`+
+banco.map((p,i)=>
+`<div class="panel">
+<b>${i+1}. ${p[0]}</b>
+<p class="${respuestas[i]===p[2]?
+"correcta":"incorrecta"}">
+${respuestas[i]===p[2]?
+"Correcta":"Incorrecta o sin responder"}</p>
+<p>Respuesta correcta: ${"ABCDE"[p[2]]}.
+${p[1][p[2]]}</p>
+<p>${p[3]}</p>
+</div>`).join("")+
+`<button onclick="location.reload()">
+Repetir simulacro</button>`;
+window.scrollTo(0,0);
 }
 </script>
 </body>
