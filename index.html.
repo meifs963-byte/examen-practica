@@ -1,0 +1,307 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MED450 - Simulacro semestral</title>
+<style>
+*{box-sizing:border-box}
+body{
+font-family:Arial,sans-serif;
+background:#f4f0f1;
+color:#303030;
+margin:0;
+}
+header{
+background:#722F37;
+color:white;
+text-align:center;
+padding:24px 12px;
+}
+main{
+max-width:850px;
+margin:20px auto;
+padding:22px;
+background:white;
+border-radius:8px;
+}
+h1{font-size:24px}
+h2{color:#722F37;font-size:20px}
+.caso{
+background:#f5edef;
+border-left:5px solid #722F37;
+padding:16px;
+line-height:1.6;
+}
+label{
+display:block;
+padding:15px;
+border:1px solid #d0c6c7;
+border-radius:6px;
+margin:10px 0;
+cursor:pointer;
+}
+label:has(input:checked){
+background:#f5edef;
+border-color:#722F37;
+}
+input[type=radio]{accent-color:#722F37}
+input[type=text]{
+width:100%;
+padding:13px;
+margin:10px 0;
+border:1px solid #aaa;
+border-radius:5px;
+}
+button{
+background:#722F37;
+color:white;
+border:0;
+padding:15px;
+border-radius:5px;
+width:100%;
+font-size:16px;
+margin-top:12px;
+cursor:pointer;
+}
+#tiempo{
+font-weight:bold;
+color:#722F37;
+text-align:right;
+}
+footer{
+text-align:center;
+padding:20px;
+color:#666;
+font-size:12px;
+}
+</style>
+</head>
+<body>
+
+<header>
+UNIVERSIDAD AUTÓNOMA DE CHIRIQUÍ
+<p>FACULTAD DE MEDICINA</p>
+<h1>MED 450 — EPIDEMIOLOGÍA II</h1>
+<p>Simulacro semestral II — 2026</p>
+<small>Evaluación de práctica no oficial</small>
+</header>
+
+<main>
+<section id="inicio">
+<h2>Identificación del estudiante</h2>
+<input id="nombre" type="text" placeholder="Nombre completo">
+<p><b>Indicaciones generales</b></p>
+<p>Duración: 15 minutos.</p>
+<p>Dos escenarios epidemiológicos.</p>
+<p>Seis preguntas de selección múltiple.</p>
+<p>Seleccione la respuesta mejor fundamentada.</p>
+<button onclick="iniciar()">Iniciar examen</button>
+</section>
+
+<section id="examen" hidden>
+<p id="tiempo"></p>
+<p id="progreso"></p>
+<div id="contenido"></div>
+<button onclick="siguiente()">Continuar</button>
+</section>
+
+<section id="resultado" hidden></section>
+</main>
+
+<footer>
+MED450 | Epidemiología II | Simulador académico
+</footer>
+
+<script>
+const caso1 = `ESCENARIO 1: El brote después de la fiesta.
+
+En una comunidad del distrito de Barú, 100 personas
+asistieron a una actividad comunitaria. Posteriormente,
+40 presentaron vómitos, diarrea y dolor abdominal.
+
+De las 60 personas que consumieron ensalada,
+36 enfermaron. Entre las 40 que no consumieron
+ensalada, 4 desarrollaron síntomas.
+
+El equipo investigador dispone del listado completo
+de asistentes y de los alimentos consumidos.`;
+
+const caso2 = `ESCENARIO 2: El calor y la lesión renal.
+
+En Chiriquí se realiza una investigación sobre
+exposición ocupacional al calor y lesión renal.
+
+Se seleccionan 100 trabajadores con lesión renal
+y 200 sin lesión renal. Entre los casos, 70
+estuvieron expuestos a calor intenso, mientras
+que entre los controles, 80 estuvieron expuestos.
+
+El OR ajustado fue 2.10, con IC95% de 0.95 a 4.65.
+La exposición se determinó mediante entrevistas
+retrospectivas.`;
+
+const preguntas = [
+{
+caso:caso1,
+texto:"¿Cuál es el diseño más apropiado para investigar este brote?",
+opciones:[
+"Estudio transversal analítico",
+"Cohorte retrospectiva",
+"Casos y controles",
+"Cohorte prospectiva",
+"Ensayo comunitario"
+],
+correcta:1,
+explicacion:"La población está definida y pueden reconstruirse las exposiciones y los desenlaces."
+},
+{
+caso:caso1,
+texto:"¿Cuál es el riesgo relativo asociado al consumo de ensalada?",
+opciones:["0.60","3.60","4.50","6.00","9.00"],
+correcta:3,
+explicacion:"RR = (36/60)/(4/40) = 6."
+},
+{
+caso:caso1,
+texto:"¿Cuál es la interpretación epidemiológica más apropiada?",
+opciones:[
+"La ensalada es la causa definitivamente demostrada",
+"El 60% de todos los asistentes enfermó",
+"Los expuestos tuvieron seis veces el riesgo de enfermar",
+"El riesgo atribuible fue de seis puntos porcentuales",
+"La exposición demuestra el agente etiológico"
+],
+correcta:2,
+explicacion:"El riesgo relativo expresa asociación, pero no demuestra causalidad por sí solo."
+},
+{
+caso:caso2,
+texto:"¿Qué diseño epidemiológico utilizaron los investigadores?",
+opciones:[
+"Cohorte retrospectiva",
+"Estudio ecológico",
+"Estudio transversal",
+"Casos y controles",
+"Cohorte prospectiva"
+],
+correcta:3,
+explicacion:"Los participantes fueron seleccionados según la presencia o ausencia del desenlace."
+},
+{
+caso:caso2,
+texto:"¿Cuál es el OR crudo obtenido mediante la tabla 2 × 2?",
+opciones:["3.50","2.10","1.75","0.28","2.80"],
+correcta:0,
+explicacion:"OR = (70 × 120)/(30 × 80) = 3.50."
+},
+{
+caso:caso2,
+texto:"Desde la perspectiva de la lectura crítica CASPe, ¿cómo interpreta el OR ajustado?",
+opciones:[
+"Demuestra causalidad",
+"Demuestra ausencia de asociación",
+"Es significativo porque supera 1",
+"El ajuste elimina todos los sesgos",
+"Sugiere una asociación positiva, pero el intervalo incluye el valor nulo"
+],
+correcta:4,
+explicacion:"El IC95% incluye 1, por lo que no existe significación estadística convencional."
+}
+];
+
+let actual=0;
+let respuestas=[];
+let limite;
+let reloj;
+let terminado=false;
+
+function iniciar(){
+if(!document.getElementById("nombre").value.trim()){
+alert("Ingrese su nombre.");
+return;
+}
+document.getElementById("inicio").hidden=true;
+document.getElementById("examen").hidden=false;
+limite=Date.now()+900000;
+mostrar();
+actualizar();
+reloj=setInterval(actualizar,1000);
+}
+
+function actualizar(){
+let segundos=Math.max(0,Math.ceil((limite-Date.now())/1000));
+let m=Math.floor(segundos/60);
+let s=segundos%60;
+document.getElementById("tiempo").textContent=
+"Tiempo restante: "+m+":"+String(s).padStart(2,"0");
+if(segundos===0)finalizar();
+}
+
+function mostrar(){
+const p=preguntas[actual];
+document.getElementById("progreso").textContent=
+"Pregunta "+(actual+1)+" de "+preguntas.length;
+
+document.getElementById("contenido").innerHTML=
+`<div class="caso">${p.caso.replace(/\n/g,"<br>")}</div>
+<h2>${p.texto}</h2>`+
+p.opciones.map((o,i)=>
+`<label><input type="radio" name="respuesta"
+value="${i}"> ${"ABCDE"[i]}. ${o}</label>`
+).join("");
+}
+
+function siguiente(){
+const seleccion=document.querySelector(
+'input[name="respuesta"]:checked');
+
+if(!seleccion){
+alert("Seleccione una respuesta.");
+return;
+}
+
+respuestas[actual]=Number(seleccion.value);
+actual++;
+if(actual>=preguntas.length)finalizar();
+else mostrar();
+}
+
+function finalizar(){
+if(terminado)return;
+terminado=true;
+clearInterval(reloj);
+
+const seleccion=document.querySelector(
+'input[name="respuesta"]:checked');
+
+if(actual<preguntas.length && seleccion){
+respuestas[actual]=Number(seleccion.value);
+}
+
+document.getElementById("examen").hidden=true;
+
+const puntos=preguntas.filter(
+(p,i)=>respuestas[i]===p.correcta
+).length;
+
+const resultado=document.getElementById("resultado");
+resultado.hidden=false;
+resultado.innerHTML=
+`<h2>Examen finalizado</h2>
+<p>Aciertos: ${puntos}/6</p>
+<h2>Calificación: ${(puntos/6*100).toFixed(2)}%</h2>
+<h3>Retroalimentación</h3>`+
+preguntas.map((p,i)=>
+`<p><b>${i+1}. ${respuestas[i]===p.correcta?
+"Correcta":"Incorrecta o sin responder"}</b><br>
+Respuesta: ${"ABCDE"[p.correcta]}.
+${p.opciones[p.correcta]}<br>
+${p.explicacion}</p>`
+).join("")+
+`<button onclick="location.reload()">Repetir examen</button>`;
+}
+</script>
+</body>
+</html>
